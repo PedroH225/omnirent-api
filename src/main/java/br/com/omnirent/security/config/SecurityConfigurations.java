@@ -85,7 +85,12 @@ public class SecurityConfigurations {
                                 "/oauth2/**",
                                 "/login/oauth2/**",
                                 "/login", "/logout",
-                                "/auth/csrf"
+                                "/auth/csrf",
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
