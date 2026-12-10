@@ -10,7 +10,6 @@ import br.com.omnirent.category.CategoryController;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
-import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
@@ -53,9 +52,8 @@ public class CategoryOpenApiConfiguration {
                     : List.of(new SecurityRequirement().addList(OpenApiConfiguration.ACCESS_TOKEN)));
             operation.setDescription((publicOperation ? "Anonymous access is allowed. "
                     : "An authenticated user is required. ") + "This GET request does not require a CSRF token.");
-            operation.addParametersItem(new Parameter().in("header").name("Accept-Language")
-                    .required(false).schema(new StringSchema()).example("en")
-                    .description("Preferred language for labels and error messages. Defaults to English."));
+            operation.addParametersItem(OpenApiConfiguration.acceptLanguageHeader(
+                    "Preferred language for labels and error messages. Defaults to English."));
 
             addError(operation, "401", publicOperation
                     ? "INVALID_TOKEN: The supplied login cookie is invalid or expired."
