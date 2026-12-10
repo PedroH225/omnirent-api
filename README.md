@@ -53,6 +53,22 @@ Operações críticas também utilizam validação de estado para impedir transi
 docker compose up
 ```
 
+## OpenAPI e Swagger UI
+
+A especificação OpenAPI documenta autenticação, categorias, endereços, operações da própria conta, itens, aluguéis, pagamentos e administração. As operações de moderação de usuários e itens ficam na seção **Administration**. A documentação do envio de imagens de itens via multipart (`POST /item/{itemId}/images`) está pendente.
+
+Acesse `/swagger-ui.html` para a documentação interativa e `/v3/api-docs` para a especificação em JSON. Os dois caminhos são relativos à URL base da API e permitem acesso sem login. Defina `OMNIRENT_OPENAPI_ENABLED=false` para desativar as duas rotas.
+
+Abra o Swagger UI no mesmo domínio e porta da API e execute `GET /auth/csrf` na seção **Authentication** para receber o cookie `XSRF-TOKEN`. Em seguida, use **Try it out** em `POST /auth/register` ou `POST /auth/login`. O Swagger UI copia automaticamente o valor do cookie para o cabeçalho `X-XSRF-TOKEN`.
+
+O login define o cookie `access_token` com os atributos HttpOnly e Secure. Use HTTPS nas instâncias implantadas. Para testar uma operação protegida, execute `GET /category/findAllSub` na seção **Categories**. O navegador envia o cookie de autenticação automaticamente. Após fazer login ou sair da conta, execute `GET /auth/csrf` novamente antes de fazer outra requisição que altere dados.
+
+### Configuração da conta de administrador
+
+Defina `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` e `ADMIN_USERNAME` no ambiente da aplicação antes de iniciá-la. Fora do perfil `test`, o `AdminInitializer` cria a conta com os papéis `ROLE_USER` e `ROLE_ADMIN` se o e-mail configurado ainda estiver disponível. Se já houver uma conta com esse e-mail, o inicializador ignora a criação e mantém a senha, o perfil e os papéis já cadastrados.
+
+Para testar as operações da seção **Administration**, execute `GET /auth/csrf` e faça login em `POST /auth/login` com a conta de administrador. Execute `GET /auth/csrf` novamente após o login, antes de alterar o banimento de um usuário ou moderar um item.
+
 ## Funcionalidades
 
 ### Equipamentos
