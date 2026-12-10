@@ -53,6 +53,14 @@ Operações críticas também utilizam validação de estado para impedir transi
 docker compose up
 ```
 
+## OpenAPI e Swagger UI
+
+* **Documentação** — Acesse `/api/swagger-ui.html` para a interface interativa ou `/api/v3/api-docs` para a especificação em JSON. Defina `OMNIRENT_OPENAPI_ENABLED=false` para desativar ambas.
+* **Login** — No Swagger UI, execute `GET /api/auth/csrf` antes de `POST /api/auth/login` ou `POST /api/auth/register`. Após entrar ou sair da conta, renove o token CSRF antes de uma requisição que altere dados.
+* **Teste um aluguel** — Escolha um item disponível de outro usuário em `GET /api/item/feed`. Crie o aluguel com `POST /api/rental` e use o ID retornado em `GET /api/payment/checkout/rental/{rentalId}` para obter o link do Stripe assim que o checkout estiver pronto. Após pagar, consulte `GET /api/rental/find/operational/{rentalId}` para verificar o status `CONFIRMED`.
+* **Administração** — Defina `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` e `ADMIN_USERNAME` antes de iniciar a aplicação para criar uma conta de administrador fora do perfil `test`. Entre com essa conta para gerenciar usuários e moderar itens na seção **Administration**.
+* **Documentação pendente** — Envio de imagens de itens via multipart (`POST /api/item/{itemId}/images`).
+
 ## Funcionalidades
 
 ### Equipamentos

@@ -51,6 +51,14 @@ Critical operations also validate entity state transitions to prevent invalid ch
 docker compose up
 ```
 
+## OpenAPI and Swagger UI
+
+* **Docs** — Open `/api/swagger-ui.html` for the interactive UI or `/api/v3/api-docs` for JSON. Set `OMNIRENT_OPENAPI_ENABLED=false` to disable both.
+* **Sign in** — In Swagger UI, run `GET /api/auth/csrf` before `POST /api/auth/login` or `POST /api/auth/register`. Refresh the CSRF token after signing in or out before making a write request.
+* **Try a rental** — Pick an available item you don’t own from `GET /api/item/feed`. Create the rental with `POST /api/rental`, then use its ID to retrieve the Stripe URL from `GET /api/payment/checkout/rental/{rentalId}` once checkout is ready. After paying, check `GET /api/rental/find/operational/{rentalId}` for `CONFIRMED`.
+* **Administration** — Set `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`, and `ADMIN_USERNAME` before startup to provision an admin account outside the `test` profile. Sign in with that account to manage users and moderate items.
+* **Coverage gap** — The multipart image upload (`POST /api/item/{itemId}/images`) is still pending documentation.
+
 ## Features
 
 ### Equipment
