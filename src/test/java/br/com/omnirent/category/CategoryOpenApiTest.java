@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import br.com.omnirent.config.openapi.AuthenticationOpenApiConfiguration;
 import br.com.omnirent.config.openapi.CategoryOpenApiConfiguration;
 import br.com.omnirent.config.openapi.OpenApiConfiguration;
+import br.com.omnirent.config.openapi.PaymentOpenApiConfiguration;
 import br.com.omnirent.payment.PaymentController;
 import br.com.omnirent.payment.PaymentService;
 import br.com.omnirent.security.auth.AuthenticationController;
@@ -59,7 +60,9 @@ class CategoryOpenApiTest {
 
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.paths.length()").value(9))
+                .andExpect(jsonPath("$.paths.length()").value(10))
+                .andExpect(jsonPath("$.paths['/payment/checkout/rental/{rentalId}'].get.tags[0]").value("Payments"))
+                .andExpect(jsonPath("$.paths['/payment/checkout/rental/{rentalId}'].get.security[0].accessToken").isArray())
                 .andExpect(jsonPath("$.paths['/payment/history/{rentalId}']").doesNotExist())
                 .andExpect(jsonPath("$.components.securitySchemes.accessToken.in").value("cookie"))
                 .andExpect(jsonPath("$.components.securitySchemes.accessToken.name").value("access_token"))
@@ -167,7 +170,7 @@ class CategoryOpenApiTest {
     @Configuration(proxyBeanMethods = false)
     @EnableAutoConfiguration(exclude = DataSourceAutoConfiguration.class)
     @Import({CategoryController.class, AuthenticationController.class, PaymentController.class, OpenApiConfiguration.class,
-            CategoryOpenApiConfiguration.class, AuthenticationOpenApiConfiguration.class})
+            CategoryOpenApiConfiguration.class, AuthenticationOpenApiConfiguration.class, PaymentOpenApiConfiguration.class})
     static class TestApplication {
     }
 }
