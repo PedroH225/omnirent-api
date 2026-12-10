@@ -43,13 +43,14 @@ Critical operations also validate entity state transitions to prevent invalid ch
 
 ## Setup
 
-**1.** Configure your environment variables: [Example](.env-example)
-
-**2.** Run:
+Copy the [local development template](.env-example) if you need a new `.env`, then start the API, PostgreSQL, and RabbitMQ.
 
 ```bash
-docker compose up
+cp -n .env-example .env
+docker compose -f compose.yml -f compose.dev.yml up --build
 ```
+
+The dev profile recreates its database schema at startup. Add your own credentials and endpoints to use Stripe, image storage, email delivery, or Google and GitHub login.
 
 ## OpenAPI and Swagger UI
 
