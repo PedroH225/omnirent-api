@@ -53,7 +53,7 @@ docker compose up
 
 ## OpenAPI and Swagger UI
 
-The OpenAPI specification covers authentication and categories. Use `/swagger-ui.html` for the interactive documentation and `/v3/api-docs` for the JSON specification. Both URLs are relative to the API base URL and allow anonymous access. Set `OMNIRENT_OPENAPI_ENABLED=false` to disable both routes.
+The OpenAPI specification covers authentication, categories, and addresses. Use `/swagger-ui.html` for the interactive documentation and `/v3/api-docs` for the JSON specification. Both URLs are relative to the API base URL and allow anonymous access. Set `OMNIRENT_OPENAPI_ENABLED=false` to disable both routes.
 
 Open Swagger UI on the API origin and execute `GET /auth/csrf` under **Authentication** to receive the `XSRF-TOKEN` cookie. Then use **Try it out** on `POST /auth/register` or `POST /auth/login`. Swagger UI copies the cookie value into the `X-XSRF-TOKEN` request header automatically.
 
