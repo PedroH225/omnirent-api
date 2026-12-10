@@ -27,13 +27,14 @@ import io.swagger.v3.oas.models.tags.Tag;
 @Configuration(proxyBeanMethods = false)
 public class UserAdminOpenApiConfiguration {
 
-    private static final String USER_ADMINISTRATION = "User Administration";
+    static final String ADMINISTRATION = "Administration";
 
     @Bean
-    OpenApiCustomizer userAdminSection() {
+    OpenApiCustomizer administrationSection() {
         return openApi -> {
-            if (openApi.getPaths() != null && openApi.getPaths().containsKey("/admin/users")) {
-                openApi.addTagsItem(new Tag().name(USER_ADMINISTRATION)
+            if (openApi.getPaths() != null
+                    && (openApi.getPaths().containsKey("/admin/users") || openApi.getPaths().containsKey("/admin/items"))) {
+                openApi.addTagsItem(new Tag().name(ADMINISTRATION)
                         .description("At startup outside the test profile, AdminInitializer creates the admin account "
                                 + "from `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`, and `ADMIN_USERNAME` "
                                 + "if the configured email is unused. Sign in with the provisioned account to use these endpoints."));
@@ -58,7 +59,7 @@ public class UserAdminOpenApiConfiguration {
                 default -> { return operation; }
             }
 
-            operation.setTags(List.of(USER_ADMINISTRATION));
+            operation.setTags(List.of(ADMINISTRATION));
             operation.setSecurity(List.of(security));
             addError(operation, "401", "AUTHENTICATION_REQUIRED or INVALID_TOKEN. A valid login cookie is required.");
             addError(operation, "429", "RATE_LIMIT_EXCEEDED. The request limit was exceeded.");
