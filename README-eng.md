@@ -53,11 +53,17 @@ docker compose up
 
 ## OpenAPI and Swagger UI
 
-The OpenAPI specification covers authentication, categories, addresses, and user self-service. Use `/swagger-ui.html` for the interactive documentation and `/v3/api-docs` for the JSON specification. Both URLs are relative to the API base URL and allow anonymous access. Set `OMNIRENT_OPENAPI_ENABLED=false` to disable both routes.
+The OpenAPI specification covers authentication, categories, addresses, user self-service, and user administration. Use `/swagger-ui.html` for the interactive documentation and `/v3/api-docs` for the JSON specification. Both URLs are relative to the API base URL and allow anonymous access. Set `OMNIRENT_OPENAPI_ENABLED=false` to disable both routes.
 
 Open Swagger UI on the API origin and execute `GET /auth/csrf` under **Authentication** to receive the `XSRF-TOKEN` cookie. Then use **Try it out** on `POST /auth/register` or `POST /auth/login`. Swagger UI copies the cookie value into the `X-XSRF-TOKEN` request header automatically.
 
 Sign-in sets an HttpOnly, Secure `access_token` cookie. Use HTTPS for deployed instances. To try a protected operation, open **Categories** and execute `GET /category/findAllSub`. The browser sends the login cookie automatically. Run `GET /auth/csrf` again after signing in or out before making another write request.
+
+### Admin account setup
+
+Set `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`, and `ADMIN_USERNAME` in the application environment before startup. Outside the `test` profile, `AdminInitializer` creates the account with `ROLE_USER` and `ROLE_ADMIN` if the configured email is unused. If that email already exists, the initializer skips it. Changing these variables leaves the existing account's password, profile, and roles as stored.
+
+To try **User Administration** in Swagger UI, execute `GET /auth/csrf` and sign in through `POST /auth/login` with the provisioned admin account. Run `GET /auth/csrf` again before changing a user's ban status.
 
 ## Features
 

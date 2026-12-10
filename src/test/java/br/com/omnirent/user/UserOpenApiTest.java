@@ -40,7 +40,6 @@ class UserOpenApiTest {
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paths.length()").value(6))
-                .andExpect(jsonPath("$.paths['/admin/users']").doesNotExist())
                 .andExpect(jsonPath(profile + ".security[0].accessToken").isArray())
                 .andExpect(jsonPath(profile + ".security[0].csrfToken").doesNotExist())
                 .andExpect(jsonPath(profile + ".responses['200'].content.*.schema['$ref']")
@@ -78,7 +77,7 @@ class UserOpenApiTest {
 
     @Configuration(proxyBeanMethods = false)
     @EnableAutoConfiguration(exclude = DataSourceAutoConfiguration.class)
-    @Import({UserController.class, UserAdminController.class, OpenApiConfiguration.class, UserOpenApiConfiguration.class})
+    @Import({UserController.class, OpenApiConfiguration.class, UserOpenApiConfiguration.class})
     static class TestApplication {
     }
 }
