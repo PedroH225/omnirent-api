@@ -45,13 +45,14 @@ Operações críticas também utilizam validação de estado para impedir transi
 
 ## Execução
 
-**1.** Configure suas variáveis de ambiente: [Exemplo](.env-example)
-
-**2.** Execute:
+Copie o [modelo de desenvolvimento local](.env-example) se precisar criar um `.env` e inicie a API, o PostgreSQL e o RabbitMQ.
 
 ```bash
-docker compose up
+cp -n .env-example .env
+docker compose -f compose.yml -f compose.dev.yml up --build
 ```
+
+O perfil de desenvolvimento recria o esquema do banco a cada inicialização. Configure suas credenciais e endpoints para usar o Stripe, o armazenamento de imagens, o envio de e-mails ou o login com Google e GitHub.
 
 ## OpenAPI e Swagger UI
 
