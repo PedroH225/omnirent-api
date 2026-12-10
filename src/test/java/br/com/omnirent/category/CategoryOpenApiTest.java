@@ -1,6 +1,7 @@
 package br.com.omnirent.category;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -113,6 +114,7 @@ class CategoryOpenApiTest {
     void listsCsrfFirstAndExplainsWhenToRunIt() throws Exception {
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tags[*].name").value(contains("Authentication", "Categories", "Payments")))
                 .andExpect(jsonPath("$.tags[?(@.name == 'Authentication')].description")
                         .value(containsInAnyOrder(containsString("Run **GET /auth/csrf** first"))))
                 .andExpect(result -> {

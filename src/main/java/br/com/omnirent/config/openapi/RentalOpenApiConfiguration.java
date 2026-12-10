@@ -27,6 +27,9 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 @Configuration(proxyBeanMethods = false)
 public class RentalOpenApiConfiguration {
 
+    private static final String CHECK_OPERATIONAL_STATUS =
+            " Use GET /rental/find/operational/{rentalId} to check the current status.";
+
     @Bean
     OperationCustomizer rentalOperations() {
         return (operation, handler) -> {
@@ -85,8 +88,18 @@ public class RentalOpenApiConfiguration {
                     documentCancellation(operation);
                 } else if (method.equals("markReturned")) {
                     operation.setDescription(operation.getDescription()
-                            + " Confirming the return sets the item to UNAVAILABLE, or BLOCKED if the owner is banned.");
-                    documentAvailabilityErrors(operation, statusChange.from());
+                            + " Confirming the return sets the item to UNAVAILABLE, or BLOCKED if the owner is banned."
+                            + CHECK_OPERATIONAL_STATUS);
+                    documentAvailabilityErrors(operation, statusChange.from(),
+                            " This also applies if the scheduler already marked the rental RETURNED.");
+                } else if (method.equals("ship")) {
+                    operation.setDescription(operation.getDescription()
+                            + " If the rental stays SHIPPED for at least one hour, the next scheduler run "
+                            + "moves it to IN_USE and sets the rental dates.");
+                } else if (method.equals("markReturnShipped")) {
+                    operation.setDescription(operation.getDescription()
+                            + " If the rental stays RETURN_SHIPPED for at least one hour, the next scheduler run "
+                            + "moves it to RETURNED and recalculates item availability.");
                 }
             } else {
                 operation.setDescription((enums ? "Anonymous access is allowed. " : "Sign in to access rental information. ")
@@ -161,12 +174,16 @@ public class RentalOpenApiConfiguration {
 
     private void documentInUse(Operation operation) {
         operation.setDescription(operation.getDescription()
-                + " The rental starts at the time of the request and ends one rental period later.");
+                + " The rental starts at the time of the request and ends one rental period later."
+                + CHECK_OPERATIONAL_STATUS);
         operation.getResponses().get("200").setDescription(
                 "The updated rental with IN_USE status, the calculated start and end dates, and localized labels.");
         operation.getResponses().addApiResponse("403", error(
                 "FORBIDDEN if the rental is LATE or the CSRF token is missing or invalid. "
                         + "RENTAL_OPERATION_FORBIDDEN if the signed-in user is neither the item owner nor the renter."));
+        operation.getResponses().addApiResponse("409", error(
+                "ILLEGAL_RENTAL_STATE_TRANSITION. The rental must be in SHIPPED status. "
+                        + "This also applies if the scheduler already moved it to IN_USE."));
     }
 
     private void documentCancellation(Operation operation) {
@@ -174,15 +191,15 @@ public class RentalOpenApiConfiguration {
                 + " Cancellation records the cancellation time and makes the item AVAILABLE, or BLOCKED if the owner is banned. "
                 + "Payment is handled asynchronously. Cancelling a CREATED rental triggers payment cancellation. "
                 + "Cancelling a CONFIRMED rental requests a refund.");
-        documentAvailabilityErrors(operation, "CREATED or CONFIRMED");
+        documentAvailabilityErrors(operation, "CREATED or CONFIRMED", "");
     }
 
-    private void documentAvailabilityErrors(Operation operation, String allowedStatuses) {
+    private void documentAvailabilityErrors(Operation operation, String allowedStatuses, String transitionDetail) {
         operation.getResponses().addApiResponse("404", error(
                 "RENTAL_NOT_FOUND if the rental does not exist. ITEM_NOT_FOUND if the associated item does not exist."));
         operation.getResponses().addApiResponse("409", error(
-                "ILLEGAL_RENTAL_STATE_TRANSITION if the rental is outside the allowed status: " + allowedStatuses + ". "
-                        + "OPTIMISTIC_LOCK if a concurrent item update prevents the availability change."));
+                "ILLEGAL_RENTAL_STATE_TRANSITION if the rental is outside the allowed status: " + allowedStatuses + "."
+                        + transitionDetail + " OPTIMISTIC_LOCK if a concurrent item update prevents the availability change."));
     }
 
     private record StatusChange(String summary, String actor, String from, String to) {}

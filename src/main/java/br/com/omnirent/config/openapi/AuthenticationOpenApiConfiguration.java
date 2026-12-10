@@ -20,12 +20,11 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
-import io.swagger.v3.oas.models.tags.Tag;
 
 @Configuration(proxyBeanMethods = false)
 public class AuthenticationOpenApiConfiguration {
 
-    private static final String AUTHENTICATION = "Authentication";
+    static final String AUTHENTICATION = "Authentication";
     private static final String CSRF_PATH = "/auth/csrf";
 
     @Bean
@@ -40,10 +39,6 @@ public class AuthenticationOpenApiConfiguration {
             orderedPaths.putAll(paths);
             orderedPaths.setExtensions(paths.getExtensions());
             openApi.setPaths(orderedPaths);
-            openApi.addTagsItem(new Tag().name(AUTHENTICATION)
-                    .description("Run **GET /auth/csrf** first, before registration, sign-in, or sign-out. "
-                            + "Swagger UI sends the token automatically. After signing in or out, "
-                            + "run this request again before your next write."));
         };
     }
 

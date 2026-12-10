@@ -5,7 +5,6 @@ import static br.com.omnirent.config.openapi.OpenApiConfiguration.JSON;
 import java.util.Arrays;
 import java.util.List;
 
-import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.OperationCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,25 +21,11 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
-import io.swagger.v3.oas.models.tags.Tag;
 
 @Configuration(proxyBeanMethods = false)
 public class UserAdminOpenApiConfiguration {
 
     static final String ADMINISTRATION = "Administration";
-
-    @Bean
-    OpenApiCustomizer administrationSection() {
-        return openApi -> {
-            if (openApi.getPaths() != null
-                    && (openApi.getPaths().containsKey("/admin/users") || openApi.getPaths().containsKey("/admin/items"))) {
-                openApi.addTagsItem(new Tag().name(ADMINISTRATION)
-                        .description("At startup outside the test profile, AdminInitializer creates the admin account "
-                                + "from `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`, and `ADMIN_USERNAME` "
-                                + "if the configured email is unused. Sign in with the provisioned account to use these endpoints."));
-            }
-        };
-    }
 
     @Bean
     OperationCustomizer userAdminOperations() {

@@ -91,7 +91,10 @@ public class PaymentOpenApiConfiguration {
             operation.setSummary(history ? "Get a rental's payment history" : "Get the checkout URL for a rental");
             operation.setDescription((history
                     ? "Sign in to view the payment audit history. Each entry's action determines the shape of current and previous. "
-                    : "Sign in and use the rental ID returned by POST /rental. Checkout is prepared asynchronously. ")
+                    : "Sign in and use the rental ID returned by POST /rental. Checkout is prepared asynchronously. "
+                            + "When the API successfully processes the Stripe payment confirmation webhook for a newly "
+                            + "created rental, the payment becomes PAID and the rental moves from CREATED to CONFIRMED. "
+                            + "Use GET /rental/find/operational/{rentalId} to check the rental status. ")
                     + "This GET request does not require a CSRF token.");
             operation.setSecurity(List.of(new SecurityRequirement().addList(OpenApiConfiguration.ACCESS_TOKEN)));
             operation.getParameters().stream()
