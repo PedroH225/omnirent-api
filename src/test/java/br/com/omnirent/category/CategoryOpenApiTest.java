@@ -60,10 +60,9 @@ class CategoryOpenApiTest {
 
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.paths.length()").value(10))
+                .andExpect(jsonPath("$.paths.length()").value(11))
                 .andExpect(jsonPath("$.paths['/payment/checkout/rental/{rentalId}'].get.tags[0]").value("Payments"))
                 .andExpect(jsonPath("$.paths['/payment/checkout/rental/{rentalId}'].get.security[0].accessToken").isArray())
-                .andExpect(jsonPath("$.paths['/payment/history/{rentalId}']").doesNotExist())
                 .andExpect(jsonPath("$.components.securitySchemes.accessToken.in").value("cookie"))
                 .andExpect(jsonPath("$.components.securitySchemes.accessToken.name").value("access_token"))
                 .andExpect(jsonPath(list + ".security").isEmpty())
@@ -86,6 +85,28 @@ class CategoryOpenApiTest {
                 .andExpect(jsonPath(byName + ".parameters[?(@.in == 'path')].name").value(containsInAnyOrder("categoryName")))
                 .andExpect(jsonPath(byName + ".responses['200'].description").value(containsString("empty array")))
                 .andExpect(jsonPath(byName + ".responses['404']").doesNotExist());
+    }
+
+    @Test
+    void documentsPaymentHistoryBodiesByAction() throws Exception {
+        String entries = "$.paths['/payment/history/{rentalId}'].get.responses['200']"
+                + ".content['application/json'].schema.items.oneOf";
+
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(entries + "[*].properties.action.enum[0]").value(containsInAnyOrder(
+                        "PAYMENT_CREATED", "PAYMENT_REINITIALIZED", "PAYMENT_STATUS_CHANGED", "PAYMENT_CONFIRMED")))
+                .andExpect(jsonPath(entries + "[0].properties.current['$ref']")
+                        .value("#/components/schemas/PaymentCreatedResponse"))
+                .andExpect(jsonPath(entries + "[0].properties.previous.type").value("null"))
+                .andExpect(jsonPath(entries + "[1].properties.previous['$ref']")
+                        .value("#/components/schemas/PaymentCreatedResponse"))
+                .andExpect(jsonPath(entries + "[2].properties.current['$ref']")
+                        .value("#/components/schemas/PaymentStatusChangeResponse"))
+                .andExpect(jsonPath(entries + "[3].properties.previous['$ref']")
+                        .value("#/components/schemas/PaymentConfirmedResponse"))
+                .andExpect(jsonPath("$.components.schemas.PaymentConfirmedResponse.properties.paidAt.type")
+                        .value(containsInAnyOrder("string", "null")));
     }
 
     @Test
