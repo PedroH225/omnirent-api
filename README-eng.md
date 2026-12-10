@@ -51,6 +51,14 @@ Critical operations also validate entity state transitions to prevent invalid ch
 docker compose up
 ```
 
+## OpenAPI and Swagger UI
+
+The OpenAPI specification covers authentication and categories. Use `/swagger-ui.html` for the interactive documentation and `/v3/api-docs` for the JSON specification. Both URLs are relative to the API base URL and allow anonymous access. Set `OMNIRENT_OPENAPI_ENABLED=false` to disable both routes.
+
+Open Swagger UI on the API origin and execute `GET /auth/csrf` under **Authentication** to receive the `XSRF-TOKEN` cookie. Then use **Try it out** on `POST /auth/register` or `POST /auth/login`. Swagger UI copies the cookie value into the `X-XSRF-TOKEN` request header automatically.
+
+Sign-in sets an HttpOnly, Secure `access_token` cookie. Use HTTPS for deployed instances. To try a protected operation, open **Categories** and execute `GET /category/findAllSub`. The browser sends the login cookie automatically. Run `GET /auth/csrf` again after signing in or out before making another write request.
+
 ## Features
 
 ### Equipment
