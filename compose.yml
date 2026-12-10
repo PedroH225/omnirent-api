@@ -8,11 +8,11 @@ services:
     env_file:
       - .env
     ports:
-      - "8080:8080"
+      - "${OMNIRENT_BIND_ADDRESS:-0.0.0.0}:8080:8080"
     stdin_open: true
     tty: true
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/auth/csrf"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,8 +27,8 @@ services:
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     ports:
-      - "${RABBITMQ_PORT}:5672"
-      - "${RABBITMQ_MANAGEMENT_PORT}:15672"
+      - "${OMNIRENT_BIND_ADDRESS:-0.0.0.0}:${RABBITMQ_PORT}:5672"
+      - "${OMNIRENT_BIND_ADDRESS:-0.0.0.0}:${RABBITMQ_MANAGEMENT_PORT}:15672"
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
